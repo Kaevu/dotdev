@@ -2,11 +2,13 @@
 // src/pages/index.astro
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RecentPosts from "../components/RecentPosts.astro";
+import RecentNotes from "../components/RecentNotes.astro";
 import RecentGames from "../components/RecentGames.astro";
 import RecentBookmarks from "../components/RecentBookmarks.astro";
 import { getCollection } from 'astro:content';
 
 const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length > 0;
+const hasNotes = (await getCollection('notes', ({ data }) => !data.draft)).length > 0;
 ---
 
 <BaseLayout>
@@ -28,6 +30,16 @@ const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length
       <section aria-labelledby="writing-heading">
         <h2 id="writing-heading" class="text-xl font-light tracking-tight mb-4 font-serif">Writing</h2>
         <RecentPosts />
+      </section>
+    )}
+
+    {hasNotes && (
+      <section aria-labelledby="notes-heading">
+        <h2 id="notes-heading" class="text-xl font-light tracking-tight mb-4 font-serif">Notes</h2>
+        <RecentNotes />
+        <div class="mt-4">
+          <a href="/notes" class="text-sm text-neutral-400 hover:text-neutral-200 transition-colors underline underline-offset-4">View all notes →</a>
+        </div>
       </section>
     )}
 

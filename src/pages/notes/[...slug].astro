@@ -1,0 +1,97 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getNoteGraph } from '../../lib/notes';
+
+// 1. Generate static paths
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { slug: note.id },
+  }));
+}
+
+// 2. Fetch entry using slug (reliable in v5+)
+const { slug } = Astro.params;
+const entry = await getEntry('notes', slug);
+
+if (!entry || entry.data.draft) {
+  return Astro.redirect('/404');
+}
+
+// 3. Render the content
+const { Content } = await render(entry);
+const { title, description, pubDate, updatedDate, tags, source } = entry.data;
+
+// 4. Resolve forward links + backlinks
+const { outgoing, backlinks } = await getNoteGraph();
+const links = outgoing.get(entry.id) ?? [];
+const linkedFrom = backlinks.get(entry.id) ?? [];
+
+// Date helper
+const formatDate = (date) =>
+  date instanceof Date
+    ? new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date)
+    : 'Date unavailable';
+---
+
+<BaseLayout title={title ? `${title} — Kaevu` : 'Note'} description={description ?? 'A quick note on Kaevu.'}>
+  <article class="mt-8">
+    <header class="mb-8">
+      <div class="text-xs text-neutral-500 mb-3 uppercase tracking-widest">Note</div>
+
+      <h1 class="text-2xl font-light tracking-tight mb-3 font-serif">{title || 'Untitled'}</h1>
+
+      <div class="text-sm text-neutral-500 flex flex-wrap gap-x-3 gap-y-1">
+        <time>{formatDate(pubDate)}</time>
+        {updatedDate && <span class="italic">· Updated {formatDate(updatedDate)}</span>}
+        {source && <span>· Source: {source}</span>}
+      </div>
+
+      {tags && tags.length > 0 && (
+        <div class="text-xs text-neutral-500 mt-2">{tags.join(', ')}</div>
+      )}
+
+      <p class="text-xs text-neutral-500 italic mt-4">Quick capture, may be rough or incomplete.</p>
+    </header>
+
+    <div class="prose prose-invert prose-neutral prose-sm max-w-none">
+      <Content />
+    </div>
+
+    {(links.length > 0 || linkedFrom.length > 0) && (
+      <footer class="mt-12 space-y-6 text-sm">
+        {links.length > 0 && (
+          <section aria-label="Links">
+            <h2 class="text-xs uppercase tracking-widest text-neutral-500 mb-2">Links</h2>
+            <ul class="space-y-1">
+              {links.map((link) => (
+                <li>
+                  <a href={`/notes/${link.slug}/`} class="text-neutral-300 hover:text-neutral-100 underline underline-offset-4">
+                    {link.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {linkedFrom.length > 0 && (
+          <section aria-label="Backlinked from">
+            <h2 class="text-xs uppercase tracking-widest text-neutral-500 mb-2">Backlinked from</h2>
+            <ul class="space-y-1">
+              {linkedFrom.map((link) => (
+                <li>
+                  <a href={`/notes/${link.slug}/`} class="text-neutral-300 hover:text-neutral-100 underline underline-offset-4">
+                    {link.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </footer>
+    )}
+  </article>
+</BaseLayout>

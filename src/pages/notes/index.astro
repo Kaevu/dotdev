@@ -1,0 +1,48 @@
+---
+import { getSortedNotes } from '../../lib/notes';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const notes = await getSortedNotes();
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date); // shorter: Jan 20, 2026
+---
+
+<BaseLayout title="Notes — Kaevu" description="Quick captures — rough, dated, linked. Not polished posts.">
+  <div class="mt-8">
+    <h1 class="text-xl font-light tracking-tight mb-2 font-serif">Notes</h1>
+    <p class="text-sm text-neutral-500 mb-10">Quick captures — rough, dated, linked. Not polished posts.</p>
+
+    <div class="space-y-6">
+      {
+        notes.map((note) => (
+          <article class="group">
+            <div class="text-xs text-neutral-500 mb-1">
+              {formatDate(note.data.pubDate)}
+              {note.data.tags && note.data.tags.length > 0 && (
+                <span> · {note.data.tags.join(', ')}</span>
+              )}
+              {note.data.source && <span> · source ↗</span>}
+            </div>
+
+            <h2 class="text-lg font-light tracking-tight group-hover:text-sky-400 transition-colors font-serif">
+              <a href={`/notes/${note.id}/`} class="no-underline">
+                {note.data.title}
+              </a>
+            </h2>
+
+            {note.data.description && (
+              <p class="text-neutral-400 line-clamp-2 text-sm leading-relaxed mt-1">
+                {note.data.description}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    {notes.length === 0 && (
+      <p class="text-sm text-neutral-500">No notes yet.</p>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import { getSortedNotes } from '../lib/notes';
+
+const recentNotes = (await getSortedNotes()).slice(0, 3);
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }).format(date);
+}
+---
+
+<div class="space-y-4">
+  {recentNotes.map((note) => (
+    <a href={`/notes/${note.id}`} class="block group">
+      <div class="text-xs text-neutral-500 mb-1">
+        {formatDate(note.data.pubDate)}
+        {note.data.tags && note.data.tags.length > 0 && (
+          <span> · {note.data.tags.join(', ')}</span>
+        )}
+      </div>
+      <div class="text-neutral-200 group-hover:text-neutral-100 transition-colors font-serif">
+        {note.data.title}
+      </div>
+    </a>
+  ))}
+</div>

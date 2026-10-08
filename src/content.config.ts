@@ -17,4 +17,21 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog };
+const notes = defineCollection({
+	// Load Markdown and MDX files in the `src/content/notes/` directory.
+	loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
+	// Lighter schema than blog: description/heroImage not required for quick captures.
+	schema: z.object({
+		title: z.string(),
+		description: z.string().optional(),
+		// Transform string to Date object
+		pubDate: z.coerce.date(),
+		updatedDate: z.coerce.date().optional(),
+		tags: z.array(z.string()).optional().default([]),
+		source: z.string().optional(),
+		links: z.array(z.string()).optional().default([]),
+		draft: z.boolean().optional(),
+	}),
+});
+
+export const collections = { blog, notes };
