@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@theme {
+  --color-neutral-500: #8f8f8f;
+}
+
 /* Theme variables (dark-first). Light can be added by overriding these vars) */
 :root {
   /* Typography */
@@ -16,7 +20,7 @@
   /* Foreground palette */
   --fg-primary: #e5e5e5;   /* near-neutral-200 */
   --fg-secondary: #a3a3a3; /* neutral-400 */
-  --fg-tertiary: #737373;  /* neutral-500 */
+  --fg-tertiary: #8f8f8f;
 
   /* Borders */
   --border: #3f3f46; /* zinc-700 */
@@ -50,6 +54,12 @@
 
 /* Anchor absolute-positioned children (bg-texture) to the document */
 body { position: relative; }
+
+body { font-weight: 400; }
+nav, footer, button, input, table, time, code, pre, .pill, .font-mono,
+[class*="text-xs"], [class*="text-[10px]"], [class*="text-[11px]"],
+a[href^="/blog/"] + *, header { font-family: var(--font-mono); }
+.italic { font-family: var(--font-mono); }
 
 /* Dithered ocean anchored to the very end of each page, behind the footer.
    Rendered as an <img> at natural aspect ratio; black fills the sides and a
@@ -108,3 +118,40 @@ body { position: relative; }
 .pill-math { background: var(--pill-math-bg); color: var(--pill-math-fg); }
 .pill-other { background: var(--pill-other-bg); color: var(--pill-other-fg); }
 .pill-untagged { background: var(--pill-untagged-bg); color: var(--pill-untagged-fg); }
+
+.site-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: -70px;
+  bottom: -8px;
+  left: 50%;
+  width: min(100vw, 1200px);
+  transform: translateX(-50%);
+  background: linear-gradient(transparent, rgba(23, 23, 23, 0.62) 55%);
+}
+
+/* mark r2-1: second base */
+.mark2{display:block;flex:none;width:44px;height:44px}
+.mark2 svg{display:block;overflow:visible}
+.m-dia{transform-box:fill-box;transform-origin:center;transition:fill .4s}
+.m-dia.go{animation:mk-t 640ms,mk-r 640ms}
+@keyframes mk-t{0%{translate:0 0;animation-timing-function:cubic-bezier(.1,.9,.3,1)}28%{translate:0 -5px;animation-timing-function:cubic-bezier(.7,0,.9,.6)}56%{translate:0 .9px;animation-timing-function:cubic-bezier(.3,.8,.4,1)}72%{translate:0 -.6px;animation-timing-function:ease-in-out}100%{translate:0 0}}
+@keyframes mk-r{0%{rotate:0deg;animation-timing-function:cubic-bezier(.3,.25,.35,1)}56%{rotate:180deg}100%{rotate:180deg}}
+.m-br{transform-box:fill-box;transform-origin:center}
+.mark-link{--st:#a3a3a3}
+.mark-link[data-s=up]{--st:#4db3a5}.mark-link[data-s=up] .m-dia{fill:#4db3a5}
+.mark-link[data-s=up] .m-br{animation:mk-b 4s ease-in-out infinite}
+@keyframes mk-b{0%,100%{scale:1;opacity:1}50%{scale:1.07;opacity:.8}}
+.mark-link[data-s=degraded]{--st:#e3a72f}.mark-link[data-s=degraded] .m-dia{fill:#e3a72f}
+.mark-link[data-s=degraded] .m-br{rotate:14deg}
+.mark-link[data-s=down]{--st:#dc4c3e}.mark-link[data-s=down] .m-dia{fill:#dc4c3e}
+.mark-link[data-s=down] .m-br{translate:0 .9px}
+.mark-link[data-s=unknown] .m-dia{fill:none;stroke:#a3a3a3;stroke-width:1.5}
+.st-tip{position:absolute;left:0;top:calc(100% + 1px);z-index:30;pointer-events:none;white-space:nowrap;font:400 11px/15px var(--font-mono);color:#d4d4d4;background:#262626;border:1px solid #3a3a3a;border-radius:4px;padding:1px 8px 1px 7px;opacity:0;translate:0 -3px;transition:opacity .18s,translate .3s cubic-bezier(.34,1.56,.64,1)}
+.st-tip:empty{display:none}
+.st-tip::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;vertical-align:1px;rotate:45deg;background:var(--st)}
+.mark-link[data-s=unknown] .st-tip::before{background:none;box-shadow:inset 0 0 0 1.2px var(--st)}
+.mark-link:hover .st-tip,.mark-link:focus-visible .st-tip{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.m-dia.go,.mark-link[data-s=up] .m-br{animation:none}.st-tip{transition:none}}
