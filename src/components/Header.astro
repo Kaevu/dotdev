@@ -1,12 +1,12 @@
 ---
-import FluidOrb from "./FluidOrb.tsx";
 import MoreMenu from "./MoreMenu.astro";
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/(.)\/$/, "$1");
 ---
 <header class="mb-12">
-  <a href="/" class="inline-flex items-center gap-2.5 mb-5 text-neutral-100" aria-label="Kaevu home">
-    <FluidOrb client:visible size={40} color="#115e59" aria-hidden="true" class="shrink-0" />
+  <a href="/" class="mark-link relative inline-flex items-center gap-3 mb-5 text-neutral-100" aria-label="Kaevu home" aria-describedby="st">
+    <span class="mark2" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="44" height="44" focusable="false"><path d="M16 28.14 2.5 14.64 6.74 10.4 16 19.66 25.26 10.4 29.5 14.64Z" fill="#f5f5f5"/><g class="m-br"><path class="m-dia" d="M16 3.86 22.2 10.06 16 16.26 9.8 10.06Z" fill="#f5f5f5"/></g></svg></span>
     <span class="text-3xl font-light tracking-tight font-serif">Kaevu</span>
+    <span id="st" class="st-tip" role="tooltip"></span>
   </a>
 
   <nav class="flex gap-6 text-sm flex-wrap items-start" aria-label="Primary">
@@ -19,3 +19,82 @@ const path = Astro.url.pathname;
   </nav>
 </header>
 
+<script>
+  const VALID = new Set(["up", "degraded", "down"]);
+  const MAX_AGE_MS = 5 * 60 * 1000;
+
+  const link = document.querySelector<HTMLAnchorElement>(".mark-link");
+  const diamond = document.querySelector<SVGElement>(".m-dia");
+  const tip = document.getElementById("st");
+
+  const playSpin = () => {
+    if (!diamond) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    diamond.classList.remove("go");
+    void diamond.getBoundingClientRect();
+    diamond.classList.add("go");
+  };
+
+  diamond?.addEventListener("animationend", (event) => {
+    if (event.target === diamond) diamond.classList.remove("go");
+  });
+
+  link?.addEventListener("mouseenter", playSpin);
+  link?.addEventListener("focus", () => {
+    if (link.matches(":focus-visible")) playSpin();
+  });
+
+  function applyStatus(status: string, checkedAt?: Date) {
+    if (!link || !tip) return;
+    link.dataset.s = status;
+    if (status === "unknown" || !checkedAt) {
+      tip.textContent = "homelab · status unknown";
+      return;
+    }
+    const minutes = Math.floor((Date.now() - checkedAt.getTime()) / 60000);
+    tip.textContent =
+      "homelab · " + status + " · checked " + (minutes < 1 ? "<1" : minutes) + "m ago";
+  }
+
+  async function loadStatus() {
+    const url = import.meta.env.PUBLIC_HOMELAB_STATUS_URL || "/status.json";
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(url, {
+        signal: controller.signal,
+        cache: "no-store",
+        credentials: "omit",
+      });
+      if (!response.ok) {
+        applyStatus("unknown");
+        return;
+      }
+      const data = await response.json();
+      const status = data?.status;
+      const checkedRaw = data?.checked_at;
+      if (!VALID.has(status) || typeof checkedRaw !== "string") {
+        applyStatus("unknown");
+        return;
+      }
+      const checkedAt = new Date(checkedRaw);
+      if (Number.isNaN(checkedAt.getTime())) {
+        applyStatus("unknown");
+        return;
+      }
+      const age = Date.now() - checkedAt.getTime();
+      if (age < 0 || age >= MAX_AGE_MS) {
+        applyStatus("unknown");
+        return;
+      }
+      applyStatus(status, checkedAt);
+    } catch {
+      applyStatus("unknown");
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  applyStatus("unknown");
+  loadStatus();
+</script>

@@ -143,15 +143,15 @@ export default function Bookshelf({ items, tags }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 text-sm">
+      <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="search titles"
-          className="flex-1 bg-transparent outline-none border-b border-subtle px-0 py-1 fg-secondary focus:fg-primary text-sm"
+          className="w-full sm:flex-1 bg-transparent outline-none border-b border-subtle px-0 py-1 fg-secondary focus:fg-primary text-sm"
           style={{ fontFamily: "var(--font-mono)" }}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {filters.map((f) => {
             const active = filter === f.key;
             return (
@@ -159,7 +159,7 @@ export default function Bookshelf({ items, tags }: Props) {
                 key={f.key}
                 onClick={() => setFilter(f.key)}
                 className={
-                  "text-xs px-3 py-1 rounded border transition-colors " +
+                  "text-xs px-3 py-1 rounded border transition-colors whitespace-nowrap " +
                   (active
                     ? "fg-primary border-subtle"
                     : "fg-secondary border-subtle hover:fg-primary")
